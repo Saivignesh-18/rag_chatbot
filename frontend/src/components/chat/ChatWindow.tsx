@@ -37,10 +37,10 @@ export default function ChatWindow({ messages, sending, hasDocuments, onSend }: 
           <div className="flex h-full items-center justify-center">
             {hasDocuments ? (
               <div className="w-full max-w-lg text-center">
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500/15 text-accent">
-                  <Sparkles size={28} aria-hidden />
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-accent/30 bg-accent/10 text-accent">
+                  <Sparkles size={26} aria-hidden />
                 </div>
-                <h2 className="text-xl font-semibold text-content">Ask your documents anything</h2>
+                <h2 className="font-serif text-2xl font-medium text-content">Ask your documents anything</h2>
                 <p className="mt-2 text-sm text-muted">
                   Answers are grounded only in the files you've selected, with verifiable sources.
                 </p>
@@ -49,7 +49,7 @@ export default function ChatWindow({ messages, sending, hasDocuments, onSend }: 
                     <button
                       key={s}
                       onClick={() => onSend(s)}
-                      className="rounded-xl border border-line bg-card px-4 py-2.5 text-left text-sm text-muted transition hover:border-brand-400/40 hover:bg-card2 hover:text-content"
+                      className="rounded-xl border border-line bg-card px-4 py-2.5 text-left text-[13.5px] text-muted transition hover:border-accent/40 hover:bg-card2 hover:text-content"
                     >
                       {s}
                     </button>

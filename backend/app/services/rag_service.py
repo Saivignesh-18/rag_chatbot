@@ -285,7 +285,9 @@ def answer_question(db: Session, user: User, session_id: uuid.UUID, question: st
             session_id=session.id,
             refused=False,
             original_query=question,
-            corrected_query=pre.corrected,
+            # Conversational replies never retrieve, so don't show a "searched as"
+            # correction hint for them (None => the frontend hides the indicator).
+            corrected_query=None,
             detected_intent=pre.intent,
             preprocessing_applied=pre.preprocessing_applied,
             response_source=pre.response_source,

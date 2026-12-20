@@ -100,7 +100,7 @@ export default function DocumentsPage() {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-8">
           <div className="mb-5">
-            <h1 className="font-display text-xl font-bold text-content sm:text-2xl">Documents</h1>
+            <h1 className="font-serif text-2xl font-semibold text-content">Documents</h1>
             <p className="mt-1 text-sm text-muted">
               Upload documents, then select the ones you want to chat with.
             </p>
@@ -119,16 +119,16 @@ export default function DocumentsPage() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search documents..."
-                  className="w-full rounded-lg border border-line bg-card py-2 pl-9 pr-3 text-sm text-content placeholder:text-subtle focus:border-brand-400/60 focus:outline-none"
+                  className="w-full rounded-lg border border-line bg-card py-2 pl-9 pr-3 text-sm text-content placeholder:text-subtle focus:border-accent focus:shadow-glow focus:outline-none"
                   aria-label="Search documents"
                 />
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-subtle">{documents.length} documents</span>
+                <span className="font-mono text-xs text-subtle">{documents.length} documents</span>
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value as SortKey)}
-                  className="rounded-lg border border-line bg-panel px-2.5 py-2 text-sm text-content focus:border-brand-400/60 focus:outline-none"
+                  className="rounded-lg border border-line bg-card px-2.5 py-2 text-sm text-content focus:border-accent focus:shadow-glow focus:outline-none"
                   aria-label="Sort documents"
                 >
                   <option value="newest">Newest</option>
@@ -147,7 +147,7 @@ export default function DocumentsPage() {
                     "rounded-full px-3 py-1 text-xs font-medium transition " +
                     (filter === f.key
                       ? "bg-brand-600 text-white"
-                      : "border border-line bg-card text-muted hover:bg-card2")
+                      : "bg-card2 text-muted hover:text-content")
                   }
                 >
                   {f.label}
@@ -160,7 +160,7 @@ export default function DocumentsPage() {
           {documentsLoading ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="h-28 animate-pulse rounded-xl bg-card" />
+                <div key={i} className="h-28 animate-pulse rounded-xl border border-line bg-card" />
               ))}
             </div>
           ) : documents.length === 0 ? (
@@ -203,7 +203,7 @@ export default function DocumentsPage() {
             initial={{ y: 80, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 80, opacity: 0 }}
-            className="shrink-0 border-t border-line bg-bg/90 px-4 py-3 backdrop-blur sm:px-6"
+            className="shrink-0 border-t border-line bg-card/90 px-4 py-3 backdrop-blur sm:px-6"
           >
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -212,7 +212,7 @@ export default function DocumentsPage() {
                 </span>
                 <button
                   onClick={selectAllVisible}
-                  className="text-xs text-accent transition hover:text-brand-700 dark:hover:text-brand-300"
+                  className="text-xs font-medium text-accent transition hover:text-accent/80"
                 >
                   Select all ready ({readyCount})
                 </button>
@@ -226,7 +226,7 @@ export default function DocumentsPage() {
               <button
                 onClick={() => void startChat()}
                 disabled={starting}
-                className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-60"
               >
                 {starting ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <MessagesSquare size={16} aria-hidden />}
                 Start Chat With Selected

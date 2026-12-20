@@ -18,16 +18,16 @@ export default function AppLayout() {
 
       {/* Main column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-line bg-bg/70 px-4 backdrop-blur">
+        <header className="flex h-[58px] shrink-0 items-center justify-between border-b border-line bg-card2 px-6">
           <button
             onClick={() => setDrawerOpen(true)}
-            className="rounded-lg p-2 text-muted transition hover:bg-card2 lg:hidden"
+            className="flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-line bg-card text-muted transition hover:bg-card2 lg:hidden"
             aria-label="Open navigation"
           >
-            <Menu size={20} />
+            <Menu size={18} />
           </button>
           <div className="lg:hidden">
-            <span className="font-display text-sm font-semibold text-content">Document AI</span>
+            <span className="text-[15px] font-semibold text-content">Document AI</span>
           </div>
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle />

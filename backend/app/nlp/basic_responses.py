@@ -27,6 +27,9 @@ BASIC_RESPONSES: dict[Intent, str] = {
     Intent.POSITIVE_FEEDBACK: (
         "Glad that was helpful! Ask me anything else about your documents."
     ),
+    Intent.ACK: (
+        "Got it! Let me know whenever you'd like to ask something about your documents."
+    ),
 }
 
 # Shown when a follow-up/clarification cannot be resolved from the conversation.

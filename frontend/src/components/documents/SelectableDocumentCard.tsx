@@ -6,10 +6,18 @@ import { fadeInUp } from "@/lib/motion";
 import type { DocumentItem, DocumentStatus } from "@/types";
 
 const STATUS: Record<DocumentStatus, { dot: string; label: string; text: string }> = {
-  completed: { dot: "bg-emerald-400", label: "Ready", text: "text-emerald-600 dark:text-emerald-300" },
-  processing: { dot: "bg-amber-400 animate-pulse", label: "Processing", text: "text-amber-600 dark:text-amber-300" },
-  pending: { dot: "bg-slate-400", label: "Pending", text: "text-muted" },
-  failed: { dot: "bg-rose-400", label: "Failed", text: "text-rose-600 dark:text-rose-300" },
+  completed: {
+    dot: "bg-[#2F5241] dark:bg-[#7AB397]",
+    label: "Ready",
+    text: "bg-[#EAF1ED] text-[#2F5241] dark:bg-[#1E2A24] dark:text-[#7AB397]",
+  },
+  processing: {
+    dot: "bg-amber-500 animate-pulse",
+    label: "Processing",
+    text: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  },
+  pending: { dot: "bg-subtle", label: "Pending", text: "bg-card2 text-muted" },
+  failed: { dot: "bg-rose-500", label: "Failed", text: "bg-rose-500/10 text-rose-700 dark:text-rose-300" },
 };
 
 interface Props {
@@ -28,10 +36,10 @@ export default function SelectableDocumentCard({ doc, selected, onToggle, onRequ
       variants={fadeInUp}
       layout
       className={cn(
-        "group relative rounded-xl border p-3 transition sm:p-4",
+        "group relative rounded-xl border p-4 shadow-sm transition",
         selected
-          ? "border-brand-400/70 bg-brand-500/10 shadow-glow"
-          : "border-line bg-card hover:border-line hover:bg-card2"
+          ? "border-accent/60 bg-accent/5 shadow-card"
+          : "border-line bg-card hover:border-hairline-strong hover:shadow-card"
       )}
     >
       <div className="flex items-start gap-3">
@@ -43,37 +51,42 @@ export default function SelectableDocumentCard({ doc, selected, onToggle, onRequ
           aria-checked={selected}
           aria-label={selectable ? `Select ${doc.filename}` : `${doc.filename} is not ready`}
           className={cn(
-            "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition",
+            "mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border-[1.5px] bg-card transition",
             selected
-              ? "border-brand-400 bg-brand-500 text-white"
+              ? "border-accent bg-accent text-white"
               : selectable
-                ? "border-line hover:border-brand-400"
-                : "cursor-not-allowed border-line opacity-40"
+                ? "border-hairline-strong hover:border-accent"
+                : "cursor-not-allowed border-hairline-strong opacity-40"
           )}
         >
           {selected && <Check size={13} aria-hidden />}
         </button>
 
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-500/15 text-accent">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-card2 text-muted">
           <FileText size={18} aria-hidden />
         </span>
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-content" title={doc.filename}>
+          <p className="truncate font-serif text-[13.5px] font-medium text-content" title={doc.filename}>
             {doc.filename}
           </p>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted">
-            <span className="rounded bg-card2 px-1.5 py-0.5 font-medium text-muted">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-subtle">
+            <span className="rounded bg-card2 px-[5px] py-0.5 text-[10px] text-muted">
               {fileTypeLabel(doc.file_type)}
             </span>
             <span>{formatBytes(doc.file_size)}</span>
             <span aria-hidden>·</span>
-            <span className="inline-flex items-center gap-1">
+            <span>{formatDate(doc.created_at)}</span>
+            <span
+              className={cn(
+                "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium",
+                status.text
+              )}
+            >
               <span className={cn("h-1.5 w-1.5 rounded-full", status.dot)} aria-hidden />
-              <span className={status.text}>{status.label}</span>
+              {status.label}
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-subtle">Uploaded {formatDate(doc.created_at)}</p>
         </div>
       </div>
 
@@ -89,7 +102,7 @@ export default function SelectableDocumentCard({ doc, selected, onToggle, onRequ
         </a>
         <button
           onClick={() => onRequestDelete(doc)}
-          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted transition hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-300"
+          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted transition hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300"
           aria-label={`Delete ${doc.filename}`}
         >
           <Trash2 size={13} aria-hidden /> Delete
