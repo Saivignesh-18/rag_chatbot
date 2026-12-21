@@ -10,28 +10,28 @@
    ============================================================ */
 :root {
   color-scheme: light;
-  --bg: 244 247 243; /* sage-50 */
+  --bg: 250 249 246; /* canvas #FAF9F6 */
   --panel: 255 255 255; /* elevated surfaces (dialogs, dropdowns) */
   --card: 255 255 255;
-  --card2: 235 240 232; /* soft sage tint */
-  --line: 205 217 200; /* sage-200 */
-  --content: 29 42 32; /* dark sage charcoal */
-  --muted: 75 90 72; /* muted gray-green */
-  --subtle: 110 125 106; /* subtle gray-green */
-  --accent: 96 123 86; /* brand-600 (sage) */
+  --card2: 239 236 230; /* subtle #EFECE6 */
+  --line: 228 225 218; /* hairline #E4E1DA */
+  --content: 28 27 24; /* #1C1B18 warm ink */
+  --muted: 82 79 72; /* #524F48 secondary */
+  --subtle: 107 104 96; /* #6B6860 tertiary */
+  --accent: 194 106 62; /* terracotta #C26A3E */
 }
 
 .dark {
   color-scheme: dark;
-  --bg: 18 24 19; /* dark green charcoal */
-  --panel: 24 31 25;
-  --card: 28 36 29;
-  --card2: 37 47 38;
-  --line: 49 61 50;
-  --content: 230 236 228;
-  --muted: 152 167 149;
-  --subtle: 120 135 118;
-  --accent: 152 182 140; /* brand-400 (sage) */
+  --bg: 22 22 20; /* #161614 matte */
+  --panel: 30 29 26; /* #1E1D1A */
+  --card: 30 29 26;
+  --card2: 40 38 34; /* #282622 */
+  --line: 44 43 39; /* #2C2B27 */
+  --content: 237 235 230; /* #EDEBE6 */
+  --muted: 197 193 185; /* #C5C1B9 */
+  --subtle: 154 150 142; /* #9A968E */
+  --accent: 212 132 90; /* #D4845A warm terracotta */
 }
 
 html,
@@ -63,9 +63,9 @@ body {
   border-radius: 9999px;
 }
 
-/* Accessible focus ring */
+/* Accessible focus ring (terracotta accent) */
 :focus-visible {
-  outline: 2px solid theme("colors.brand.400");
+  outline: 2px solid rgb(var(--accent));
   outline-offset: 2px;
 }
 
@@ -82,21 +82,94 @@ body {
 }
 
 /* ============================================================
-   Decorative utilities for brand / hero panels.
+   Decorative utilities for brand / hero panels (prototype parity).
    ============================================================ */
 
-/* Subtle sage grid, used behind brand panels and heroes. */
+/* Neural grid behind the login brand panel. */
 .bg-grid-pattern {
   background-image:
-    linear-gradient(to right, rgba(96, 123, 86, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(96, 123, 86, 0.07) 1px, transparent 1px);
-  background-size: 28px 28px;
+    linear-gradient(to right, rgba(45, 74, 54, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(45, 74, 54, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
-/* Frosted-glass surface for floating panels. */
-.glass-panel {
-  background-color: rgb(255 255 255 / 0.65);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgb(255 255 255 / 0.5);
+/* Cursor-following emerald spotlight (driven by --mx/--my on the panel). */
+.neural-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(99, 199, 138, 0.24),
+    rgba(99, 199, 138, 0.06) 45%,
+    transparent 75%
+  );
 }
+
+/* Traveling pulse dots along grid lines. */
+@keyframes travel-x {
+  0% { transform: translateX(-100%); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateX(55vw); opacity: 0; }
+}
+@keyframes travel-y {
+  0% { transform: translateY(-100%); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(105vh); opacity: 0; }
+}
+.pulse-dot-x {
+  position: absolute; height: 2px; width: 64px; border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #63c78a, transparent);
+  box-shadow: 0 0 10px rgba(99, 199, 138, 0.7);
+  animation: travel-x linear infinite; pointer-events: none;
+}
+.pulse-dot-y {
+  position: absolute; width: 2px; height: 64px; border-radius: 999px;
+  background: linear-gradient(180deg, transparent, #63c78a, transparent);
+  box-shadow: 0 0 10px rgba(99, 199, 138, 0.7);
+  animation: travel-y linear infinite; pointer-events: none;
+}
+
+/* Frosted glass surfaces. */
+.glass-panel {
+  background-color: rgb(255 255 255 / 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgb(255 255 255 / 0.85);
+}
+.glass-card {
+  background-color: rgb(255 255 255 / 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgb(226 232 226 / 0.85);
+}
+
+/* Shimmer sweep on the primary button. */
+.btn-shimmer { position: relative; overflow: hidden; }
+.btn-shimmer::after {
+  content: "";
+  position: absolute; top: -50%; left: -75%; width: 50%; height: 200%;
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.28) 50%, rgba(255,255,255,0) 100%);
+  transform: skewX(-22deg);
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.btn-shimmer:hover::after { left: 135%; }
+
+/* Pulsing status dot. */
+@keyframes ping-soft {
+  0% { transform: scale(1); opacity: 0.75; }
+  70%, 100% { transform: scale(2.2); opacity: 0; }
+}
+.status-ping { animation: ping-soft 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+/* Breathing dots loader. */
+@keyframes breathe {
+  0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
+  40% { transform: scale(1.1); opacity: 1; }
+}
+.dot-1 { animation: breathe 1.2s infinite ease-in-out; }
+.dot-2 { animation: breathe 1.2s 0.2s infinite ease-in-out; }
+.dot-3 { animation: breathe 1.2s 0.4s infinite ease-in-out; }

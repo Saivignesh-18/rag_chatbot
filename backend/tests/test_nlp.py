@@ -187,6 +187,7 @@ def test_basic_responses_mapping():
     assert get_basic_response(Intent.GOODBYE) == "Goodbye! Have a great day."
     assert get_basic_response(Intent.HELP) is not None
     assert get_basic_response(Intent.POSITIVE_FEEDBACK) is not None
+    assert get_basic_response(Intent.ACK) is not None
     assert get_basic_response(Intent.GENERAL) is None
 
 
@@ -201,6 +202,7 @@ def test_basic_intent_flags():
         Intent.GOODBYE,
         Intent.HELP,
         Intent.POSITIVE_FEEDBACK,
+        Intent.ACK,
     }
 
 
@@ -347,6 +349,48 @@ def test_preprocess_backward_compatible_single_arg():
     r = preprocess_query("good")
     assert r.is_basic is False
     assert r.response_source == "rag"
+
+
+# ---- J. Acknowledgement + robust gratitude (the demo "basics" fix) --------
+def test_intent_acknowledgement():
+    for t in ["ok", "okay", "k", "got it", "cool", "alright", "noted", "ok cool"]:
+        assert detect_intent(t) is Intent.ACK
+
+
+def test_intent_gratitude_with_filler_and_typos():
+    for t in [
+        "ok thank you", "ok thanks", "alright thanks bro", "thank you so much",
+        "thanks a lot", "thank u", "ty", "thx", "thank you so much for your help",
+    ]:
+        assert detect_intent(t) is Intent.GRATITUDE
+    # typo the speller might otherwise mangle ("tou" -> "to"); fuzzy pass catches it.
+    assert detect_intent("thank tou") is Intent.GRATITUDE
+
+
+def test_ack_and_gratitude_not_history_gated():
+    assert detect_intent("ok", has_history=True) is Intent.ACK
+    assert detect_intent("ok thank you", has_history=True) is Intent.GRATITUDE
+    assert detect_intent("ok") is Intent.ACK  # works as a first message too
+
+
+def test_gratitude_plus_real_question_still_routes_to_rag():
+    # A thank-word followed by a genuine question must NOT be smalltalk.
+    assert detect_intent("thanks what is the retirement age") is Intent.GENERAL
+
+
+def test_preprocess_ack_short_circuits():
+    r = preprocess_query("ok")
+    assert r.is_basic is True
+    assert r.response_source == "nlp"
+    assert r.intent == "acknowledgement"
+    assert r.basic_response
+
+
+def test_preprocess_filler_gratitude_short_circuits():
+    r = preprocess_query("ok thank you")
+    assert r.is_basic is True
+    assert r.response_source == "nlp"
+    assert r.intent == "gratitude"
 
 
 # ---- Standalone runner (no pytest / no conftest / no DB) ------------------

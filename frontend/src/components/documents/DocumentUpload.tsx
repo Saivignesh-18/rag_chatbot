@@ -83,16 +83,16 @@ export default function DocumentUpload({ variant = "full" }: { variant?: "full" 
       <div
         {...getRootProps()}
         className={cn(
-          "group cursor-pointer rounded-2xl border-2 border-dashed p-5 text-center transition",
+          "group cursor-pointer rounded-xl border border-dashed p-5 text-center transition",
           isDragActive
-            ? "border-brand-400 bg-brand-500/10"
-            : "border-line bg-card hover:border-brand-400/60 hover:bg-card"
+            ? "border-accent bg-accent/5"
+            : "border-hairline-strong bg-card hover:border-accent"
         )}
         aria-label="Upload documents. Drag and drop PDF, DOCX or TXT files, or activate to browse."
       >
         <input {...getInputProps()} aria-hidden />
         <div className="flex flex-col items-center gap-2">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-500/15 text-accent transition group-hover:scale-105">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/10 text-accent transition group-hover:scale-105">
             <UploadCloud size={22} aria-hidden />
           </span>
           <p className="text-sm font-medium text-content">
@@ -103,7 +103,7 @@ export default function DocumentUpload({ variant = "full" }: { variant?: "full" 
             <button
               type="button"
               onClick={open}
-              className="mt-1 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-500"
+              className="mt-1 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-700"
             >
               Browse files
             </button>

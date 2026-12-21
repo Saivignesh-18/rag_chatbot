@@ -1,4 +1,4 @@
-import { AlertCircle, Check, FileText, Loader2, Quote, Settings2 } from "lucide-react";
+import { AlertCircle, Check, FileText, Loader2, Quote, SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import ChatWindow from "@/components/chat/ChatWindow";
@@ -128,7 +128,7 @@ export default function ChatPage() {
         <p className="text-sm text-muted">{loadError ?? "Chat session not found."}</p>
         <button
           onClick={() => navigate("/app/documents")}
-          className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500"
+          className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
         >
           Go to Documents
         </button>
@@ -152,10 +152,10 @@ export default function ChatPage() {
                 session.documents.map((d) => (
                   <span
                     key={d.id}
-                    className="inline-flex max-w-[180px] items-center gap-1 rounded-full border border-line bg-card px-2 py-0.5 text-[11px] text-muted"
+                    className="inline-flex max-w-[180px] items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-0.5 text-[11.5px] text-muted"
                     title={d.filename}
                   >
-                    <FileText size={11} aria-hidden />
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
                     <span className="truncate">{d.filename}</span>
                   </span>
                 ))
@@ -168,17 +168,17 @@ export default function ChatPage() {
                 void refreshDocuments();
                 setScopeOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-content transition hover:bg-card2"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-[12px] font-medium text-muted transition hover:bg-card2 hover:text-content"
             >
-              <Settings2 size={14} aria-hidden /> Change Documents
+              <SlidersHorizontal size={14} aria-hidden /> Change Documents
             </button>
             <button
               onClick={() => setSourcesOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-content transition hover:bg-card2 lg:hidden"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-[12px] font-medium text-muted transition hover:bg-card2 hover:text-content lg:hidden"
             >
               <Quote size={14} aria-hidden /> Sources
               {latestSources.length > 0 && (
-                <span className="rounded-full bg-brand-500/20 px-1.5 text-[10px] text-brand-700 dark:text-brand-200">
+                <span className="rounded-[5px] border border-accent/30 bg-accent/10 px-1.5 font-mono text-[10px] text-accent">
                   {latestSources.length}
                 </span>
               )}
@@ -274,13 +274,13 @@ function ChangeDocumentsDrawer({
                     onClick={() => toggle(d.id)}
                     className={cn(
                       "flex w-full items-center gap-3 rounded-xl border p-3 text-left transition",
-                      isSel ? "border-brand-400/70 bg-brand-500/10" : "border-line bg-card hover:bg-card2"
+                      isSel ? "border-accent/60 bg-accent/5" : "border-line bg-card hover:bg-card2"
                     )}
                   >
                     <span
                       className={cn(
-                        "flex h-5 w-5 shrink-0 items-center justify-center rounded-md border",
-                        isSel ? "border-brand-400 bg-brand-500 text-white" : "border-line"
+                        "flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition",
+                        isSel ? "border-accent bg-accent text-white" : "border-line"
                       )}
                     >
                       {isSel && <Check size={13} aria-hidden />}
@@ -309,7 +309,7 @@ function ChangeDocumentsDrawer({
                 setSaving(false);
               }}
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
             >
               {saving && <Loader2 size={14} className="animate-spin" aria-hidden />}
               Save

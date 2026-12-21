@@ -2,18 +2,23 @@
 
 Classifies a query as:
   * a basic conversational intent that needs NO retrieval
-      - GREETING, GRATITUDE, GOODBYE, HELP
+      - GREETING, GRATITUDE, GOODBYE, HELP, ACK (acknowledgement)
       - POSITIVE_FEEDBACK                (context-gated: only with history)
   * a context-dependent intent that needs history + the RAG pipeline
       - NEGATIVE_FEEDBACK, FOLLOWUP, CLARIFICATION   (context-gated)
   * GENERAL - a real document question that goes straight to RAG.
 
-Conservative by design:
-  * Greeting/gratitude/goodbye/help require the WHOLE short message to match a
-    known phrase, so a real question that merely contains "hi" is never a greeting.
-  * Feedback / follow-up / clarification are only considered when
-    ``has_history`` is True, i.e. the user is reacting to a previous answer.
-    This is why a bare "good" is treated as feedback only mid-conversation.
+Robustness for everyday chat (so the demo never refuses a "thanks"):
+  * leading/trailing FILLER is stripped first, so "ok thank you", "alright
+    thanks bro" still map to GRATITUDE and "ok", "cool", "got it" map to ACK;
+  * gratitude is also detected whenever a thank-token is present and the rest of
+    the message is just politeness words ("thank you so much", "thanks a lot");
+  * a fuzzy pass catches short typos the speller may mangle ("thank tou",
+    "helloo", "byee").
+
+Still conservative: a real document question that merely contains a greeting word
+is never treated as small talk, and feedback / follow-up / clarification are only
+considered mid-conversation (``has_history``).
 """
 from __future__ import annotations
 
@@ -28,6 +33,7 @@ class Intent(str, Enum):
     GRATITUDE = "gratitude"
     GOODBYE = "goodbye"
     HELP = "help"
+    ACK = "acknowledgement"
     POSITIVE_FEEDBACK = "positive_feedback"
     NEGATIVE_FEEDBACK = "negative_feedback"
     FOLLOWUP = "followup"
@@ -49,15 +55,16 @@ _INTENT_PHRASES: dict[Intent, frozenset[str]] = {
     Intent.GRATITUDE: frozenset(
         {
             "thanks", "thank you", "thank u", "thankyou", "thx", "thnx", "tnx",
-            "thnks", "thanx", "thankz",
-            "ty", "tysm", "thanks a lot", "thank you so much", "thanks so much",
-            "many thanks", "much appreciated", "appreciate it", "cheers",
+            "thnks", "thanx", "thankz", "ty", "tysm", "thanks a lot",
+            "thank you so much", "thanks so much", "many thanks",
+            "much appreciated", "appreciate it", "cheers",
         }
     ),
     Intent.GOODBYE: frozenset(
         {
-            "bye", "byee", "byeee", "goodbye", "good bye", "bye bye", "see you", "see ya",
-            "see you later", "cya", "take care", "catch you later", "talk later",
+            "bye", "byee", "byeee", "goodbye", "good bye", "bye bye", "see you",
+            "see ya", "see you later", "cya", "take care", "catch you later",
+            "talk later",
         }
     ),
     Intent.HELP: frozenset(
@@ -69,6 +76,49 @@ _INTENT_PHRASES: dict[Intent, frozenset[str]] = {
         }
     ),
 }
+
+# Leading words that carry no intent on their own and can be stripped.
+_LEADING_FILLER = frozenset(
+    {
+        "ok", "okay", "okey", "okk", "oky", "k", "kk", "kay", "alright",
+        "allright", "aight", "cool", "fine", "sure", "well", "so", "hmm", "oh",
+        "ah", "um", "uh", "yeah", "yep", "yup", "ya", "now", "then", "and", "right",
+    }
+)
+_TRAILING_FILLER = frozenset(
+    {
+        "please", "pls", "plz", "now", "then", "bro", "dude", "man", "buddy",
+        "mate", "sir", "maam", "ok", "okay", "k", "cool", "alright", "right",
+        "yeah", "yep",
+    }
+)
+
+# Acknowledgement messages -> a short, friendly canned reply (no RAG).
+_ACK = frozenset(
+    {
+        "ok", "okay", "okey", "okk", "oky", "k", "kk", "kay", "alright",
+        "allright", "aight", "cool", "fine", "sure", "right", "got it", "gotit",
+        "noted", "done", "understood", "makes sense", "sounds good", "okey dokey",
+        "alright then", "cool cool", "ok cool",
+    }
+)
+
+# Tokens that indicate gratitude.
+_THANKS_TOKENS = frozenset(
+    {
+        "thank", "thanks", "thankyou", "thanku", "thanx", "thankz", "thnks",
+        "thnx", "tnx", "thx", "ty", "tysm",
+    }
+)
+# Politeness words allowed to surround a thank-token and still count as gratitude.
+_GRAT_REMAINDER_OK = frozenset(
+    {
+        "you", "u", "yo", "a", "lot", "lots", "alot", "so", "much", "very",
+        "really", "man", "bro", "dude", "buddy", "mate", "for", "that", "this",
+        "it", "all", "heaps", "ton", "tons", "again", "friend", "sir", "maam",
+        "everything", "the", "help", "your", "yourself",
+    }
+)
 
 # Context-gated feedback phrases (only meaningful mid-conversation).
 _POSITIVE_FEEDBACK = frozenset(
@@ -88,7 +138,6 @@ _NEGATIVE_FEEDBACK = frozenset(
         "this is wrong", "that's wrong",
     }
 )
-# Negative phrases detected as substrings (tolerates a few surrounding words).
 _NEGATIVE_SUBSTR = (
     "not helpful", "not what i asked", "not what i meant", "does not help",
     "doesnt help", "not correct", "not right", "wrong answer",
@@ -106,13 +155,11 @@ _FOLLOWUP_EXACT = frozenset(
         "one more example", "again", "say it again", "once more",
     }
 )
-# New-topic follow-up prefixes: "what about X", "how about X", "and X", "also X".
 _FOLLOWUP_PREFIX_RE = re.compile(
     r"^(what about|how about|what of|and|also|tell me more|then what about)\b",
     re.IGNORECASE,
 )
 
-# User asking the assistant to clarify.
 _CLARIFICATION = frozenset(
     {
         "what do you mean", "what does that mean", "clarify", "can you clarify",
@@ -122,15 +169,14 @@ _CLARIFICATION = frozenset(
     }
 )
 
-# Messages longer than this many words are always treated as real questions
-# (for the static conversational sets).
 _MAX_INTENT_WORDS = 5
-# Feedback is very short by nature; cap to avoid matching inside long sentences.
+_MAX_GRATITUDE_WORDS = 8
 _MAX_FEEDBACK_WORDS = 6
 
 _NON_ALNUM_RE = re.compile(r"[^a-z0-9\s]")
 _WHITESPACE_RE = re.compile(r"\s+")
 _FEEDBACK_FUZZY_CUTOFF = 90.0
+_BASIC_FUZZY_CUTOFF = 85.0
 
 
 def _canonical(text: str) -> str:
@@ -140,13 +186,43 @@ def _canonical(text: str) -> str:
     return _WHITESPACE_RE.sub(" ", text).strip()
 
 
+def _strip_filler(words: list[str]) -> list[str]:
+    out = list(words)
+    while out and out[0] in _LEADING_FILLER:
+        out.pop(0)
+    while out and out[-1] in _TRAILING_FILLER:
+        out.pop()
+    return out
+
+
+def _is_gratitude(words: list[str]) -> bool:
+    if not any(w in _THANKS_TOKENS for w in words):
+        return False
+    remainder = [
+        w
+        for w in words
+        if w not in _THANKS_TOKENS and w not in _LEADING_FILLER and w not in _TRAILING_FILLER
+    ]
+    return all(w in _GRAT_REMAINDER_OK for w in remainder)
+
+
+def _fuzzy_basic(text: str) -> Intent | None:
+    """Closest basic conversational intent for a short, typo'd message."""
+    best_intent: Intent | None = None
+    best_score = 0.0
+    for intent, phrases in _INTENT_PHRASES.items():
+        hit = best_match(text, phrases, score_cutoff=_BASIC_FUZZY_CUTOFF)
+        if hit is not None and hit[1] > best_score:
+            best_score = hit[1]
+            best_intent = intent
+    return best_intent
+
+
 def _is_positive_feedback(canon: str, words: list[str]) -> bool:
     if canon in _POSITIVE_FEEDBACK:
         return True
     if len(words) <= 3:
-        hit = best_match(canon, _POSITIVE_FEEDBACK, score_cutoff=_FEEDBACK_FUZZY_CUTOFF)
-        if hit is not None:
-            return True
+        return best_match(canon, _POSITIVE_FEEDBACK, score_cutoff=_FEEDBACK_FUZZY_CUTOFF) is not None
     return False
 
 
@@ -165,25 +241,40 @@ def _is_followup(canon: str) -> bool:
 def detect_intent(text: str, *, has_history: bool = False) -> Intent:
     """Return the detected :class:`Intent` for ``text``.
 
-    ``has_history`` must be True only when there is a prior turn in the
-    conversation; it gates feedback / follow-up / clarification so that short
-    reactions like "good" are not misread as feedback on the first message.
-    The one-argument call (``detect_intent(text)``) preserves the original
-    greeting/gratitude/goodbye/help/general behaviour.
+    ``has_history`` gates feedback / follow-up / clarification to mid-conversation
+    use. The one-argument call preserves the original greeting/gratitude/goodbye/
+    help/general behaviour.
     """
     canon = _canonical(text)
     if not canon:
         return Intent.GENERAL
     words = canon.split()
+    core = _strip_filler(words)
+    core_str = " ".join(core)
 
-    # 1) Static conversational intents (not history-gated): the whole short
-    #    message must exactly match a known phrase.
+    # 1) Exact phrase match on the whole message OR its filler-stripped core, so
+    #    "ok thank you" -> "thank you" -> GRATITUDE, "ok hi" -> "hi" -> GREETING.
     if len(words) <= _MAX_INTENT_WORDS:
         for intent, phrases in _INTENT_PHRASES.items():
-            if canon in phrases:
+            if canon in phrases or (core_str and core_str in phrases):
                 return intent
 
-    # 2) Context-dependent intents: only when reacting to a previous answer.
+    # 2) Acknowledgement: "ok", "got it", "noted", or a message that is pure
+    #    filler once stripped ("ok cool", "alright then").
+    if canon in _ACK or core_str in _ACK or (words and not core):
+        return Intent.ACK
+
+    # 3) Gratitude by token: a thank-word plus only politeness words.
+    if len(words) <= _MAX_GRATITUDE_WORDS and _is_gratitude(words):
+        return Intent.GRATITUDE
+
+    # 4) Fuzzy pass for short typos the speller may mangle ("thank tou", "byee").
+    if 1 <= len(core) <= 3:
+        fuzzy = _fuzzy_basic(core_str or canon)
+        if fuzzy is not None:
+            return fuzzy
+
+    # 5) Context-dependent intents: only when reacting to a previous answer.
     if has_history:
         if len(words) <= _MAX_FEEDBACK_WORDS:
             if _is_positive_feedback(canon, words):
