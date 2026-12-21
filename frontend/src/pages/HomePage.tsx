@@ -126,7 +126,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => navigate("/app/documents")}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-muted transition hover:text-content"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-bg px-3 py-1.5 text-xs font-medium text-muted transition hover:border-hairline-strong hover:text-content"
                 >
                   <Upload size={14} aria-hidden /> Attach
                 </button>
